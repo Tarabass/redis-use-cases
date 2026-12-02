@@ -11,6 +11,8 @@ The list of use cases follows the YouTube video
 [*10 Redis use cases*](https://www.youtube.com/watch?v=OuPQcN0q_tA).
 Source code: [github.com/Tarabass/redis-use-cases](https://github.com/Tarabass/redis-use-cases).
 
+![The Distributed Locks demo: 40 buyers hit web-a and web-b at once for 10 items. Without a lock 40 are sold; with a Redis lock exactly 10.](images/locks-demo.png)
+
 ## The use cases
 
 | # | Use case | Redis building blocks |
