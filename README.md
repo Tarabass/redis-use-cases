@@ -4,6 +4,8 @@ A Docker stack that demonstrates ten things Redis is great at, each as a working
 exact Redis commands it executed. The list of use cases follows the YouTube video
 [*10 Redis use cases*](https://www.youtube.com/watch?v=OuPQcN0q_tA).
 
+![The Distributed Locks demo: 40 buyers hit web-a and web-b at once for 10 items. Without a lock 40 are sold; with a Redis lock exactly 10.](docs/images/locks-demo.png)
+
 | # | Use case | Redis building blocks | Docs |
 |---|---|---|---|
 | 1 | API Response Caching | `GET` / `SET EX`, rebuild lock against stampedes | [docs](docs/01-api-response-caching.md) |
