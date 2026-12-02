@@ -1,4 +1,6 @@
-# Ten things Redis is great at
+---
+title: Ten things Redis is great at
+---
 
 A Docker stack with a working demo for each of ten Redis use cases. Each demo shows the exact Redis
 commands it executed. Two copies of the same Nuxt 4 app share one Redis 8 and a PostgreSQL 18 database
