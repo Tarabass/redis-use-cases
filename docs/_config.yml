@@ -1,0 +1,11 @@
+# GitHub Pages site for the docs/ folder (https://tarabass.github.io/redis-use-cases).
+title: Redis — 10 use cases
+description: Working demos of ten Redis patterns with Nuxt, PostgreSQL, pgAdmin and Redis Insight, each with the exact commands it runs.
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false

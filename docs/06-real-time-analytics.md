@@ -2,7 +2,7 @@
 
 > Count views, unique visitors and trending products as events arrive — and read the dashboard in a few milliseconds.
 
-**Demo:** http://localhost:3200/analytics · **Code:** [`web/server/api/analytics/`](../web/server/api/analytics/), [`web/server/utils/analytics.ts`](../web/server/utils/analytics.ts)
+**Demo:** http://localhost:3200/analytics · **Code:** [`web/server/api/analytics/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/analytics/), [`web/server/utils/analytics.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/analytics.ts)
 
 ## The problem
 

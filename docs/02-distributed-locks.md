@@ -2,7 +2,7 @@
 
 > Two app instances, one flash sale with 10 items. Without a lock you sell 40.
 
-**Demo:** http://localhost:3200/locks · **Code:** [`web/server/utils/lock.ts`](../web/server/utils/lock.ts), [`web/server/api/locks/`](../web/server/api/locks/)
+**Demo:** http://localhost:3200/locks · **Code:** [`web/server/utils/lock.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/lock.ts), [`web/server/api/locks/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/locks/)
 
 ## The problem
 

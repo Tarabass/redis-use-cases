@@ -2,7 +2,7 @@
 
 > Log in on web-a, stay logged in on web-b. Idle sessions expire on their own.
 
-**Demo:** http://localhost:3200/sessions · **Code:** [`web/server/api/session/`](../web/server/api/session/), [`web/server/utils/session.ts`](../web/server/utils/session.ts)
+**Demo:** http://localhost:3200/sessions · **Code:** [`web/server/api/session/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/session/), [`web/server/utils/session.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/session.ts)
 
 ## The problem
 

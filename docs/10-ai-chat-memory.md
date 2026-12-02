@@ -2,7 +2,7 @@
 
 > LLM APIs are stateless. Give the chatbot a memory: a sliding window of the conversation in a Redis list.
 
-**Demo:** http://localhost:3200/ai-chat-memory · **Code:** [`web/server/utils/ai.ts`](../web/server/utils/ai.ts), [`web/server/api/ai/`](../web/server/api/ai/)
+**Demo:** http://localhost:3200/ai-chat-memory · **Code:** [`web/server/utils/ai.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/ai.ts), [`web/server/api/ai/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/ai/)
 
 ## The problem
 

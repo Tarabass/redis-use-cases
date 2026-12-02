@@ -2,7 +2,7 @@
 
 > Reliable background jobs with Streams and consumer groups: at-least-once delivery, retries, a dead-letter queue.
 
-**Demo:** http://localhost:3200/job-queues · **Code:** producer [`web/server/api/jobs/`](../web/server/api/jobs/), consumer [`worker/index.js`](../worker/index.js)
+**Demo:** http://localhost:3200/job-queues · **Code:** producer [`web/server/api/jobs/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/jobs/), consumer [`worker/index.js`](https://github.com/Tarabass/redis-use-cases/blob/main/worker/index.js)
 
 ## The problem
 

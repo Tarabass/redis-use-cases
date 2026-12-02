@@ -2,7 +2,7 @@
 
 > Turn features on, off or to 25% of users at runtime — and every instance knows within milliseconds.
 
-**Demo:** http://localhost:3200/feature-flags · **Code:** [`web/server/utils/flags.ts`](../web/server/utils/flags.ts), [`web/server/api/flags/`](../web/server/api/flags/), [`web/server/plugins/redis-subscriber.ts`](../web/server/plugins/redis-subscriber.ts)
+**Demo:** http://localhost:3200/feature-flags · **Code:** [`web/server/utils/flags.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/flags.ts), [`web/server/api/flags/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/flags/), [`web/server/plugins/redis-subscriber.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/plugins/redis-subscriber.ts)
 
 ## The problem
 

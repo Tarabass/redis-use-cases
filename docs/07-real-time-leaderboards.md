@@ -2,7 +2,7 @@
 
 > Rank 300,000 customers by total spend. Top-15 in ~2 ms, "what's my rank?" in O(log n).
 
-**Demo:** http://localhost:3200/leaderboard · **Code:** [`web/server/api/leaderboard/`](../web/server/api/leaderboard/), [`web/server/utils/leaderboard.ts`](../web/server/utils/leaderboard.ts)
+**Demo:** http://localhost:3200/leaderboard · **Code:** [`web/server/api/leaderboard/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/leaderboard/), [`web/server/utils/leaderboard.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/leaderboard.ts)
 
 ## The problem
 

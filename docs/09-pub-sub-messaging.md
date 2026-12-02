@@ -2,7 +2,7 @@
 
 > Chat across instances: publish on web-a, receive on every browser connected to web-a *or* web-b.
 
-**Demo:** http://localhost:3200/pubsub · **Code:** [`web/server/plugins/redis-subscriber.ts`](../web/server/plugins/redis-subscriber.ts), [`web/server/api/pubsub/`](../web/server/api/pubsub/)
+**Demo:** http://localhost:3200/pubsub · **Code:** [`web/server/plugins/redis-subscriber.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/plugins/redis-subscriber.ts), [`web/server/api/pubsub/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/pubsub/)
 
 ## The problem
 

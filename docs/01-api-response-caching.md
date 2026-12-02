@@ -2,7 +2,7 @@
 
 > Serve a 500 ms PostgreSQL report in ~1 ms, and make sure a cache miss never turns into a stampede.
 
-**Demo:** http://localhost:3200/caching · **Code:** [`web/server/api/caching/`](../web/server/api/caching/)
+**Demo:** http://localhost:3200/caching · **Code:** [`web/server/api/caching/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/caching/)
 
 ## The problem
 

@@ -2,7 +2,7 @@
 
 > 10 requests per 10 seconds per client — exact, across every instance, in one round trip.
 
-**Demo:** http://localhost:3200/rate-limiting · **Code:** [`web/server/utils/ratelimit.ts`](../web/server/utils/ratelimit.ts), [`web/server/api/rate-limit/`](../web/server/api/rate-limit/)
+**Demo:** http://localhost:3200/rate-limiting · **Code:** [`web/server/utils/ratelimit.ts`](https://github.com/Tarabass/redis-use-cases/blob/main/web/server/utils/ratelimit.ts), [`web/server/api/rate-limit/`](https://github.com/Tarabass/redis-use-cases/tree/main/web/server/api/rate-limit/)
 
 ## The problem
 
