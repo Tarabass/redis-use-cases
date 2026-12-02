@@ -1,0 +1,160 @@
+name: redis-use-cases
+
+# Ten Redis use cases, demonstrated by two instances of the same Nuxt app
+# (web-a, web-b) plus a background worker, against one Redis and one Postgres.
+# Running two web instances is deliberate: sessions, locks, feature flags and
+# pub/sub only become interesting when more than one process shares state.
+
+x-web: &web
+  build: ./web
+  image: redis-use-cases-web:latest
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  environment: &web-env
+    NUXT_DATABASE_URL: postgres://${POSTGRES_USER:-demo}:${POSTGRES_PASSWORD:-change-me-demo}@postgres:5432/${POSTGRES_DB:-redisdemo}
+    NUXT_REDIS_URL: redis://redis:6379
+    # Server-side addresses of every instance (used to fan out demo traffic).
+    NUXT_PEERS: web-a=http://web-a:3000,web-b=http://web-b:3000
+    # Browser-side addresses of every instance (links in the UI).
+    NUXT_PUBLIC_INSTANCE_LINKS: web-a=http://localhost:${WEB_A_PORT:-3200},web-b=http://localhost:${WEB_B_PORT:-3201}
+    NUXT_PUBLIC_PGADMIN_URL: http://localhost:${PGADMIN_PORT:-5051}
+    NUXT_PUBLIC_REDISINSIGHT_URL: http://localhost:${REDISINSIGHT_PORT:-5542}
+    NUXT_PUBLIC_DOCS_URL: ${DOCS_URL:-https://github.com/Tarabass/redis-use-cases/blob/main/docs}
+    # Optional: without a key the AI Chat Memory demo uses a local mock reply.
+    NUXT_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    NUXT_AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+
+services:
+  postgres:
+    build: ./db
+    image: redis-use-cases-db:latest
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-demo}
+      POSTGRES_DB: ${POSTGRES_DB:-redisdemo}
+      SEED_CUSTOMERS: ${SEED_CUSTOMERS:-300000}
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-10000}
+      SEED_ORDERS: ${SEED_ORDERS:-2000000}
+      SEED_ITEMS_PER_ORDER: ${SEED_ITEMS_PER_ORDER:-3}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "work_mem=32MB"]
+    volumes:
+      # Postgres 18 images keep PGDATA in a version-specific subdirectory of this path.
+      - pgdata:/var/lib/postgresql
+    shm_size: 256mb
+    healthcheck:
+      # TCP check: during the first-run seed Postgres only listens on its unix
+      # socket, so this stays "starting" until seeding has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 600s
+
+  redis:
+    image: redis:8.8.4-alpine
+    restart: unless-stopped
+    # AOF persistence so queued jobs and sessions survive a restart.
+    # volatile-lru: under memory pressure only keys WITH a TTL (cache entries,
+    # sessions) are evicted; queues, leaderboards and flags are never evicted.
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - volatile-lru
+      - --notify-keyspace-events
+      - Ex
+    volumes:
+      - redisdata:/data
+    ports:
+      # Handy for `redis-cli -p 6380` from the host.
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web-a:
+    <<: *web
+    environment:
+      <<: *web-env
+      NUXT_INSTANCE_NAME: web-a
+    ports:
+      - "127.0.0.1:${WEB_A_PORT:-3200}:3000"
+
+  web-b:
+    <<: *web
+    environment:
+      <<: *web-env
+      NUXT_INSTANCE_NAME: web-b
+    ports:
+      - "127.0.0.1:${WEB_B_PORT:-3201}:3000"
+
+  worker:
+    build: ./worker
+    image: redis-use-cases-worker:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-demo}:${POSTGRES_PASSWORD:-change-me-demo}@postgres:5432/${POSTGRES_DB:-redisdemo}
+      REDIS_URL: redis://redis:6379
+    # Scale it: docker compose up -d --scale worker=3
+    deploy:
+      replicas: ${WORKER_REPLICAS:-2}
+
+  pgadmin:
+    build: ./pgadmin
+    image: redis-use-cases-pgadmin:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-demo}
+      POSTGRES_DB: ${POSTGRES_DB:-redisdemo}
+      # Desktop mode: no pgAdmin login screen. The port is bound to localhost only.
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      # Required by the image even in desktop mode; not used to log in.
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD:-change-me-demo}
+      PGADMIN_DISABLE_POSTFIX: "True"
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5051}:80"
+
+  redisinsight:
+    image: redis/redisinsight:3.10.1
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      # Pre-registers the stack's Redis as a database in Redis Insight.
+      RI_REDIS_HOST: redis
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: "redis-use-cases"
+    volumes:
+      - redisinsight:/data
+    ports:
+      - "127.0.0.1:${REDISINSIGHT_PORT:-5542}:5540"
+
+volumes:
+  pgdata:
+  redisdata:
+  pgadmin:
+  redisinsight:

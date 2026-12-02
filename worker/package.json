@@ -1,0 +1,13 @@
+{
+  "name": "redis-use-cases-worker",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1"
+  }
+}

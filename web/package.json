@@ -1,0 +1,24 @@
+{
+  "name": "redis-use-cases-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@ioredis/commands": "^1.4.0",
+    "ioredis": "^6.1.1",
+    "nuxt": "^4.7.1",
+    "pg": "^8.23.1",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}
