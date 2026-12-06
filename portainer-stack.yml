@@ -1,8 +1,9 @@
 # Paste this into Portainer → Stacks → Add stack → Web editor.
 # Name the stack exactly `redis-use-cases` so it reuses the existing volumes
 # (redis-use-cases_pgdata etc.) instead of re-seeding Postgres from scratch.
-# It uses the locally built images, so build them once first:
-#   docker compose build
+# Images come from the local registry (localhost:5000, the docker-registry stack).
+# After changing the code, build and push them first:
+#   docker compose build && docker compose push
 # and run `docker compose down` first if the CLI-started stack is still up,
 # otherwise ports 3200/3201/5051/5542/6380 are taken.
 # Optional: add ANTHROPIC_API_KEY under "Environment variables" in Portainer;
@@ -12,8 +13,7 @@ name: redis-use-cases
 
 services:
   postgres:
-    image: redis-use-cases-db:latest
-    pull_policy: never
+    image: localhost:5000/redis-use-cases-db:latest
     restart: unless-stopped
     environment:
       POSTGRES_USER: demo
@@ -58,8 +58,7 @@ services:
       retries: 10
 
   web-a:
-    image: redis-use-cases-web:latest
-    pull_policy: never
+    image: localhost:5000/redis-use-cases-web:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -81,8 +80,7 @@ services:
       - "127.0.0.1:3200:3000"
 
   web-b:
-    image: redis-use-cases-web:latest
-    pull_policy: never
+    image: localhost:5000/redis-use-cases-web:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -104,8 +102,7 @@ services:
       - "127.0.0.1:3201:3000"
 
   worker:
-    image: redis-use-cases-worker:latest
-    pull_policy: never
+    image: localhost:5000/redis-use-cases-worker:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -119,8 +116,7 @@ services:
       replicas: 2
 
   pgadmin:
-    image: redis-use-cases-pgadmin:latest
-    pull_policy: never
+    image: localhost:5000/redis-use-cases-pgadmin:latest
     restart: unless-stopped
     depends_on:
       postgres:

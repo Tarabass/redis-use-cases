@@ -7,7 +7,7 @@ name: redis-use-cases
 
 x-web: &web
   build: ./web
-  image: redis-use-cases-web:latest
+  image: localhost:5000/redis-use-cases-web:latest
   restart: unless-stopped
   depends_on:
     postgres:
@@ -31,7 +31,7 @@ x-web: &web
 services:
   postgres:
     build: ./db
-    image: redis-use-cases-db:latest
+    image: localhost:5000/redis-use-cases-db:latest
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-demo}
@@ -100,7 +100,7 @@ services:
 
   worker:
     build: ./worker
-    image: redis-use-cases-worker:latest
+    image: localhost:5000/redis-use-cases-worker:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -116,7 +116,7 @@ services:
 
   pgadmin:
     build: ./pgadmin
-    image: redis-use-cases-pgadmin:latest
+    image: localhost:5000/redis-use-cases-pgadmin:latest
     restart: unless-stopped
     depends_on:
       postgres:
