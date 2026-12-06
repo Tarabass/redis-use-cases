@@ -85,6 +85,18 @@ are configurable in `.env` and only used on the first start of an empty volume.
 - **pgAdmin** (http://localhost:5051): no login (desktop mode, localhost only). The database is
   registered under *Demo → redisdemo (redis-use-cases)* with the password filled in.
 
+### Portainer
+
+* **Started from the CLI** (above): Portainer shows it under *Stacks* as `redis-use-cases` with
+  limited control (containers, logs, console, start/stop).
+* **Full control from Portainer**: run `docker compose build`, then `docker compose down`
+  (without `-v`), then paste [`portainer-stack.yml`](portainer-stack.yml) into
+  *Stacks → Add stack → Web editor*. Name the stack exactly `redis-use-cases` so it keeps the
+  existing volumes.
+  Optionally add `ANTHROPIC_API_KEY` under *Environment variables*.
+* After that, Portainer can't rebuild the images: after changing a Dockerfile or code that is
+  baked into an image, run `docker compose build` and then *Update the stack* in Portainer.
+
 ## Key namespaces
 
 | Prefix | Use case |

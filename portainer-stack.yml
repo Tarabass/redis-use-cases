@@ -1,0 +1,161 @@
+# Paste this into Portainer → Stacks → Add stack → Web editor.
+# Name the stack exactly `redis-use-cases` so it reuses the existing volumes
+# (redis-use-cases_pgdata etc.) instead of re-seeding Postgres from scratch.
+# It uses the locally built images, so build them once first:
+#   docker compose build
+# and run `docker compose down` first if the CLI-started stack is still up,
+# otherwise ports 3200/3201/5051/5542/6380 are taken.
+# Optional: add ANTHROPIC_API_KEY under "Environment variables" in Portainer;
+# without it the AI Chat Memory demo uses a local mock reply.
+
+name: redis-use-cases
+
+services:
+  postgres:
+    image: redis-use-cases-db:latest
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: change-me-demo
+      POSTGRES_DB: redisdemo
+      SEED_CUSTOMERS: "300000"
+      SEED_PRODUCTS: "10000"
+      SEED_ORDERS: "2000000"
+      SEED_ITEMS_PER_ORDER: "3"
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "work_mem=32MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U demo -d redisdemo"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 600s
+
+  redis:
+    image: redis:8.8.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - volatile-lru
+      - --notify-keyspace-events
+      - Ex
+    volumes:
+      - redisdata:/data
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web-a:
+    image: redis-use-cases-web:latest
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NUXT_INSTANCE_NAME: web-a
+      NUXT_DATABASE_URL: postgres://demo:change-me-demo@postgres:5432/redisdemo
+      NUXT_REDIS_URL: redis://redis:6379
+      NUXT_PEERS: web-a=http://web-a:3000,web-b=http://web-b:3000
+      NUXT_PUBLIC_INSTANCE_LINKS: web-a=http://localhost:3200,web-b=http://localhost:3201
+      NUXT_PUBLIC_PGADMIN_URL: http://localhost:5051
+      NUXT_PUBLIC_REDISINSIGHT_URL: http://localhost:5542
+      NUXT_PUBLIC_DOCS_URL: https://github.com/Tarabass/redis-use-cases/blob/main/docs
+      NUXT_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NUXT_AI_MODEL: claude-opus-5-5
+    ports:
+      - "127.0.0.1:3200:3000"
+
+  web-b:
+    image: redis-use-cases-web:latest
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NUXT_INSTANCE_NAME: web-b
+      NUXT_DATABASE_URL: postgres://demo:change-me-demo@postgres:5432/redisdemo
+      NUXT_REDIS_URL: redis://redis:6379
+      NUXT_PEERS: web-a=http://web-a:3000,web-b=http://web-b:3000
+      NUXT_PUBLIC_INSTANCE_LINKS: web-a=http://localhost:3200,web-b=http://localhost:3201
+      NUXT_PUBLIC_PGADMIN_URL: http://localhost:5051
+      NUXT_PUBLIC_REDISINSIGHT_URL: http://localhost:5542
+      NUXT_PUBLIC_DOCS_URL: https://github.com/Tarabass/redis-use-cases/blob/main/docs
+      NUXT_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NUXT_AI_MODEL: claude-opus-5-5
+    ports:
+      - "127.0.0.1:3201:3000"
+
+  worker:
+    image: redis-use-cases-worker:latest
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://demo:change-me-demo@postgres:5432/redisdemo
+      REDIS_URL: redis://redis:6379
+    deploy:
+      replicas: 2
+
+  pgadmin:
+    image: redis-use-cases-pgadmin:latest
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: change-me-demo
+      POSTGRES_DB: redisdemo
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: change-me-demo
+      PGADMIN_DISABLE_POSTFIX: "True"
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+    ports:
+      - "127.0.0.1:5051:80"
+
+  redisinsight:
+    image: redis/redisinsight:3.10.1
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      RI_REDIS_HOST: redis
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: "redis-use-cases"
+    volumes:
+      - redisinsight:/data
+    ports:
+      - "127.0.0.1:5542:5540"
+
+volumes:
+  pgdata:
+  redisdata:
+  pgadmin:
+  redisinsight:
